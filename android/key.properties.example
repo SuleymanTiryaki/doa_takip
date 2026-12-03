@@ -1,0 +1,12 @@
+# Google Play yayın imzası.
+# Bu dosyayı `key.properties` adıyla kopyalayıp kendi değerlerinizi yazın.
+# `key.properties` ve .jks dosyaları .gitignore'da — depoya eklemeyin.
+#
+# Anahtar üretimi:
+#   keytool -genkey -v -keystore ~/doa-takip-upload.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=/Users/kullanici/doa-takip-upload.jks
