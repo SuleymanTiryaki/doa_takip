@@ -89,11 +89,7 @@ class _NearbyTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => MachineDetailView(machine: machine),
-          ),
-        ),
+        onTap: () => openMachineDetail(context, machine),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(

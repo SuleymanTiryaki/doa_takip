@@ -72,6 +72,8 @@ class MachinesView extends StatelessWidget {
                     selected: state.filter,
                     onSelected: cubit.setFilter,
                     onSearch: cubit.search,
+                    category: state.category,
+                    onCategorySelected: cubit.setCategory,
                   ),
                 ),
                 // Boş makineler her filtrede en üste sıralandığı için filtre
@@ -81,13 +83,36 @@ class MachinesView extends StatelessWidget {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                      child: Text(
-                        _resultLabel(state),
-                        key: const ValueKey<String>('result-count'),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            _resultLabel(state),
+                            key: const ValueKey<String>('result-count'),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                          if (state.isTruncated)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                'Bölgede ${state.totalInArea} nokta var, en '
+                                'yakın ${state.fetchedCount} tanesi gösteriliyor.',
+                                key: const ValueKey<String>('truncated-note'),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -101,16 +126,23 @@ class MachinesView extends StatelessWidget {
     );
   }
 
-  /// Filtreye göre "kaç sonuç var" satırı.
+  /// Tür ve filtreye göre "kaç sonuç var" satırı.
   String _resultLabel(MachinesState state) {
     final int n = state.visibleMachines.length;
-    final int total = state.machines.length;
+    final int total = state.categoryMachines.length;
+    // Ünlü uyumu: "noktadan" ama "makineden", "işletmeden".
+    final (String noun, String fromNoun) = switch (state.category) {
+      PointCategory.all => ('nokta', 'noktadan'),
+      PointCategory.machines => ('makine', 'makineden'),
+      PointCategory.businesses => ('işletme', 'işletmeden'),
+    };
     return switch (state.filter) {
-      MachineFilter.all => '$n nokta',
-      MachineFilter.available => '$total noktadan $n tanesi şu an kabul ediyor',
+      MachineFilter.all => '$n $noun',
+      MachineFilter.available =>
+        '$total $fromNoun $n tanesi şu an kabul ediyor',
       MachineFilter.nearby =>
-        '${(AppConstants.defaultNearbyRadius / 1000).round()} km içinde $n nokta',
-      MachineFilter.favorites => '$n favori',
+        '${(AppConstants.defaultNearbyRadius / 1000).round()} km içinde $n $noun',
+      MachineFilter.favorites => '$n favori $noun',
     };
   }
 
@@ -172,11 +204,7 @@ class MachinesView extends StatelessWidget {
           return MachineCard(
             machine: machine,
             onFavoriteTap: () => cubit.toggleFavorite(machine.id),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => MachineDetailView(machine: machine),
-              ),
-            ),
+            onTap: () => openMachineDetail(context, machine),
           );
         },
       ),

@@ -8,6 +8,7 @@ class MachineSearchResult {
     required this.fetchedAt,
     this.isStale = false,
     this.clusteredOnly = false,
+    this.totalInArea,
   });
 
   final List<MachineModel> machines;
@@ -20,6 +21,11 @@ class MachineSearchResult {
 
   /// API ayrıntı yerine yalnızca `clusterDataList` döndürdü (kılavuz 7).
   final bool clusteredOnly;
+
+  /// Sunucunun bu bölge için bildirdiği toplam nokta sayısı
+  /// (`totalElements`). [machines]'ten büyükse liste en yakınlarla
+  /// sınırlanmıştır.
+  final int? totalInArea;
 }
 
 /// Makine verisi sağlayan kaynakların ortak arayüzü.

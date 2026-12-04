@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/service/interstitial_ad_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widget/banner_ad_slot.dart';
@@ -10,6 +11,15 @@ import '../model/machine_model.dart';
 import '../model/opening_hours.dart';
 import 'machine_maps.dart';
 import 'widget/status_badge.dart';
+
+/// Detay ekranını açar; kullanıcı geri döndüğünde bunu bir makine
+/// kontrolü sayar (gerekirse geçiş reklamı burada, ekran kapanınca çıkar).
+Future<void> openMachineDetail(BuildContext context, MachineModel machine) async {
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => MachineDetailView(machine: machine)),
+  );
+  await InterstitialAdService.instance.onMachineChecked(machine.id);
+}
 
 /// Tek bir makinenin detay ekranı.
 class MachineDetailView extends StatelessWidget {

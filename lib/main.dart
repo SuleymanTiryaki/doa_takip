@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/constants/app_constants.dart';
 import 'core/service/ads_service.dart';
 import 'core/service/background_service.dart';
+import 'core/service/interstitial_ad_service.dart';
 import 'core/service/notification_service.dart';
 import 'core/service/push_service.dart';
 import 'core/theme/app_theme.dart';
@@ -69,6 +70,8 @@ Future<void> _initServices() async {
 
   // Banner widget'ı da gerektiğinde başlatır; burada erkenden hazırlanıyor.
   await _guard('reklamlar', AdsService.instance.ensureInitialized);
+  // İlk geçiş reklamı ihtiyaç anında hazır olsun.
+  await _guard('geçiş reklamı', InterstitialAdService.instance.preload);
 }
 
 /// Tek bir servisin hatası diğerlerini ve arayüzü etkilemesin.

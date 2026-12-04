@@ -19,6 +19,12 @@ class AdsService {
       'ca-app-pub-3940256099942544/6300978111';
   static const String _testBannerIOS = 'ca-app-pub-3940256099942544/2934735716';
 
+  /// Google'ın resmî test geçiş reklamı birimleri.
+  static const String _testInterstitialAndroid =
+      'ca-app-pub-3940256099942544/1033173712';
+  static const String _testInterstitialIOS =
+      'ca-app-pub-3940256099942544/4411468910';
+
   Future<void>? _initFuture;
 
   /// Reklamlar yalnızca mobil platformlarda desteklenir.
@@ -30,6 +36,14 @@ class AdsService {
       return Platform.isIOS ? _testBannerIOS : _testBannerAndroid;
     }
     return AppConstants.admobBannerId;
+  }
+
+  /// Gösterilecek geçiş reklamı birimi. Debug'da test, release'de canlı.
+  String get interstitialAdUnitId {
+    if (kDebugMode) {
+      return Platform.isIOS ? _testInterstitialIOS : _testInterstitialAndroid;
+    }
+    return AppConstants.admobInterstitialId;
   }
 
   /// SDK'yı bir kez başlatır; tekrar çağrılırsa aynı Future döner.

@@ -72,7 +72,9 @@ class MachineCard extends StatelessWidget {
                             const SizedBox(width: 3),
                             Expanded(
                               child: Text(
-                                machine.locationLabel,
+                                machine.isMachine
+                                    ? machine.locationLabel
+                                    : 'İşletme • ${machine.locationLabel}',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),

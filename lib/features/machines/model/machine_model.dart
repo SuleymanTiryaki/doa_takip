@@ -62,6 +62,9 @@ enum PointType {
   dim('dim', 'Depozito İade Makinesi'),
   min('min', 'Manuel İade Noktası'),
   kim('kim', 'Kimlik Doğrulama Noktası'),
+
+  /// Canlı API'de görülen, kılavuzda tanımı olmayan tür.
+  sdm('sdm', 'İade Noktası'),
   unknown('unknown', 'İade Noktası');
 
   const PointType(this.key, this.label);
@@ -164,6 +167,13 @@ class MachineModel extends Equatable {
       status == MachineStatus.available && isOpenNow != false;
 
   bool get hasCoordinates => latitude != null && longitude != null;
+
+  /// Gerçek bir depozito iade makinesi mi?
+  ///
+  /// Yalnızca `dim` noktaları hazne doluluğunu bildirir. Manuel iade
+  /// noktaları (büfe, market, kuaför…) hazneleri hep boş ve kabul ediyor
+  /// gösterir; bunlar listede "İşletme" olarak ayrılır.
+  bool get isMachine => pointType == PointType.dim;
 
   /// Haznelerin ortalama doluluk yüzdesi (0-100). Hazne yoksa null.
   int? get fillPercent =>

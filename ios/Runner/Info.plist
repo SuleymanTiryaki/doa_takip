@@ -13,6 +13,9 @@
 		<string>fetch</string>
 		<string>remote-notification</string>
 	</array>
+	<!-- Google Maps anahtarı: ios/Flutter/Secrets.xcconfig → MAPS_API_KEY -->
+	<key>GMSApiKey</key>
+	<string>$(MAPS_API_KEY)</string>
 	<!-- AdMob uygulama kimliği; eksikse SDK başlatılırken uygulama çöker. -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-5740824314344050~4140171505</string>

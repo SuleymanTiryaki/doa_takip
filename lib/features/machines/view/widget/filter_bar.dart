@@ -9,11 +9,15 @@ class FilterBar extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     required this.onSearch,
+    this.category = PointCategory.all,
+    this.onCategorySelected,
     super.key,
   });
 
   final MachineFilter selected;
   final ValueChanged<MachineFilter> onSelected;
+  final PointCategory category;
+  final ValueChanged<PointCategory>? onCategorySelected;
   final ValueChanged<String> onSearch;
 
   @override
@@ -33,6 +37,31 @@ class FilterBar extends StatelessWidget {
             ),
           ),
         ),
+        if (onCategorySelected != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<PointCategory>(
+                segments: <ButtonSegment<PointCategory>>[
+                  for (final PointCategory c in PointCategory.values)
+                    ButtonSegment<PointCategory>(
+                      value: c,
+                      label: Text(c.label),
+                    ),
+                ],
+                selected: <PointCategory>{category},
+                onSelectionChanged: (Set<PointCategory> s) =>
+                    onCategorySelected!(s.first),
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  selectedBackgroundColor: AppColors.primary,
+                  selectedForegroundColor: Colors.white,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ),
+          ),
         SizedBox(
           height: 42,
           child: ListView.separated(

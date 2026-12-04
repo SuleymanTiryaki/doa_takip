@@ -17,6 +17,19 @@ if (hasReleaseKeystore) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+// Google Maps API anahtarı: android/local.properties → MAPS_API_KEY=...
+// (dosya git'e girmez). Yoksa ortam değişkenine, o da yoksa boşa düşülür;
+// uygulama derlenir ama harita gri görünür.
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+val mapsApiKey: String =
+    localProperties.getProperty("MAPS_API_KEY")
+        ?: System.getenv("MAPS_API_KEY")
+        ?: ""
+
 android {
     namespace = "com.doa_takip"
     compileSdk = flutter.compileSdkVersion
@@ -41,6 +54,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     signingConfigs {

@@ -85,6 +85,9 @@ class MachinesCubit extends Cubit<MachinesState> {
 
   void setFilter(MachineFilter filter) => emit(state.copyWith(filter: filter));
 
+  void setCategory(PointCategory category) =>
+      emit(state.copyWith(category: category));
+
   void search(String query) => emit(state.copyWith(query: query));
 
   /// Favoriyi açar/kapatır.
@@ -214,6 +217,7 @@ class MachinesCubit extends Cubit<MachinesState> {
           lastUpdatedAt: result.fetchedAt,
           isStale: result.isStale,
           clusteredOnly: result.clusteredOnly,
+          totalInArea: result.totalInArea,
           clearError: true,
         ),
       );

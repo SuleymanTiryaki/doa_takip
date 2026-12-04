@@ -54,10 +54,17 @@ class MachineService implements IMachineService {
     }
 
     try {
-      final _RawSearch raw = await _searchNarrowing(
+      final _RawSearch first = await _searchNarrowing(
         latitude: latitude,
         longitude: longitude,
         radiusMeters: radiusMeters,
+        userLatitude: userLatitude ?? latitude,
+        userLongitude: userLongitude ?? longitude,
+      );
+      final _RawSearch raw = await _fetchMorePages(
+        first,
+        latitude: latitude,
+        longitude: longitude,
         userLatitude: userLatitude ?? latitude,
         userLongitude: userLongitude ?? longitude,
       );
@@ -75,6 +82,7 @@ class MachineService implements IMachineService {
         machines: machines,
         fetchedAt: now,
         clusteredOnly: machines.isEmpty && raw.clusterCount > 0,
+        totalInArea: raw.totalElements,
       );
     } on ApiException catch (e) {
       debugPrint('DOA arama hatası: $e');
@@ -98,6 +106,57 @@ class MachineService implements IMachineService {
 
   @override
   Future<MachineModel?> fetchMachine(String id) async => _byId[id];
+
+  /// İlk sayfa doluysa ve bölgede daha fazla nokta varsa, aynı yarıçapla
+  /// [AppConstants.maxSearchPages] sayfaya kadar devamını ister.
+  ///
+  /// Sayfalar mesafeye göre sıralı geliyor; böylece en yakın noktalar alınır.
+  /// Ek sayfalardan biri başarısız olursa eldekiler korunur: 100 nokta hiç
+  /// nokta göstermemekten iyidir.
+  Future<_RawSearch> _fetchMorePages(
+    _RawSearch first, {
+    required double latitude,
+    required double longitude,
+    required double userLatitude,
+    required double userLongitude,
+  }) async {
+    final List<Map<String, dynamic>> all = <Map<String, dynamic>>[
+      ...first.payload,
+    ];
+    final int? total = first.totalElements;
+    bool lastPageWasFull = first.payload.length >= pageSize;
+
+    for (
+      int page = 2;
+      page <= AppConstants.maxSearchPages &&
+          lastPageWasFull &&
+          (total == null || all.length < total);
+      page++
+    ) {
+      try {
+        final _RawSearch next = await _searchOnce(
+          latitude: latitude,
+          longitude: longitude,
+          radiusMeters: first.radius,
+          userLatitude: userLatitude,
+          userLongitude: userLongitude,
+          pageNumber: page,
+        );
+        all.addAll(next.payload);
+        lastPageWasFull = next.payload.length >= pageSize;
+      } on ApiException catch (e) {
+        debugPrint('DOA arama sayfa $page alınamadı: $e');
+        break;
+      }
+    }
+
+    return _RawSearch(
+      all,
+      first.clusterCount,
+      radius: first.radius,
+      totalElements: total,
+    );
+  }
 
   /// Kılavuz 7: geniş yarıçapta API ayrıntı yerine küme döndürebiliyor.
   /// `rvmList` boş ve küme varsa yarıçap yarıya indirilerek tekrar denenir.
@@ -133,10 +192,11 @@ class MachineService implements IMachineService {
     required double radiusMeters,
     required double userLatitude,
     required double userLongitude,
+    int pageNumber = 1,
   }) async {
     final Map<String, dynamic> data = await _client.postJson(
       ApiPaths.rvmSearch,
-      query: <String, dynamic>{'pageNumber': 1, 'pageSize': pageSize},
+      query: <String, dynamic>{'pageNumber': pageNumber, 'pageSize': pageSize},
       body: <String, dynamic>{
         'lat': latitude,
         'lon': longitude,
@@ -153,11 +213,15 @@ class MachineService implements IMachineService {
       throw const ApiException(ApiErrorType.schema);
     }
 
+    final Object? total = data['totalElements'];
+
     return _RawSearch(
       (list as List<dynamic>? ?? const <dynamic>[])
           .whereType<Map<String, dynamic>>()
           .toList(growable: false),
       clusters is List ? clusters.length : 0,
+      radius: radiusMeters,
+      totalElements: total is num ? total.toInt() : null,
     );
   }
 
@@ -227,10 +291,19 @@ class MachineService implements IMachineService {
 }
 
 class _RawSearch {
-  const _RawSearch(this.payload, this.clusterCount);
+  const _RawSearch(
+    this.payload,
+    this.clusterCount, {
+    this.radius = 0,
+    this.totalElements,
+  });
 
   final List<Map<String, dynamic>> payload;
   final int clusterCount;
+
+  /// Bu sonucun alındığı yarıçap (daraltma sonrası).
+  final double radius;
+  final int? totalElements;
 }
 
 class _CacheEntry {

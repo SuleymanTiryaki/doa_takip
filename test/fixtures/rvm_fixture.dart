@@ -80,6 +80,7 @@ Map<String, dynamic> rvmFixture({
   List<Map<String, dynamic>>? bins,
   List<Map<String, dynamic>>? weeklySchedule,
   double userDistanceKm = 0.51450750986,
+  String pointType = 'dim',
 }) {
   return <String, dynamic>{
     'id': id,
@@ -89,7 +90,7 @@ Map<String, dynamic> rvmFixture({
     'address':
         'ADNAN MENDERES MAH YAVUZ SULTAN SELİM BULVARI No:4// ERZURUM/PALANDÖKEN',
     'definition': <String, dynamic>{'name': name, 'serialNumber': null},
-    'depositPointType': <String, dynamic>{'id': 1, 'name': 'dim'},
+    'depositPointType': <String, dynamic>{'id': 1, 'name': pointType},
     'openingClosingHours': "17:00 'da kapanıyor",
     'binList': bins ?? mixedBins,
     'machineStatus': 0,

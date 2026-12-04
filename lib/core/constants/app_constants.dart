@@ -68,6 +68,11 @@ class AppConstants {
   /// bu durumda yarıçap bu değere kadar kademeli olarak daraltılır.
   static const double minSearchRadius = 1000;
 
+  /// Sunucu sayfa başına en fazla 100 kayıt veriyor (daha büyük pageSize
+  /// yok sayılıyor). Kalabalık şehirlerde en yakın 300 noktayı almak için en
+  /// fazla bu kadar sayfa istenir; fazlası gösterilmez.
+  static const int maxSearchPages = 3;
+
   /// "Yakınımda" filtresi için yarıçap (metre).
   static const double defaultNearbyRadius = 10000;
 
@@ -113,6 +118,15 @@ class AppConstants {
     'ADMOB_BANNER_ID',
     defaultValue: 'ca-app-pub-5740824314344050/7887844827',
   );
+
+  /// AdMob geçiş (interstitial) reklam birimi (`.env` → `ADMOB_INTERSTITIAL_ID`).
+  static const String admobInterstitialId = String.fromEnvironment(
+    'ADMOB_INTERSTITIAL_ID',
+    defaultValue: 'ca-app-pub-5740824314344050/9984939179',
+  );
+
+  /// Kaç farklı makine kontrol edildikten sonra geçiş reklamı gösterilir.
+  static const int machineChecksPerInterstitial = 2;
 }
 
 /// API uç noktaları.

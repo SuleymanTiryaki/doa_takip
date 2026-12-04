@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widget/banner_ad_slot.dart';
 import '../../machines/view/machines_view.dart';
+import '../../machines/view/map_view.dart';
 import '../../machines/view/nearby_view.dart';
 import '../../settings/view/settings_view.dart';
 
@@ -18,6 +19,7 @@ class _HomeViewState extends State<HomeView> {
 
   static const List<Widget> _pages = <Widget>[
     MachinesView(),
+    MapView(),
     NearbyView(),
     SettingsView(),
   ];
@@ -44,6 +46,11 @@ class _HomeViewState extends State<HomeView> {
           icon: Icon(Icons.grid_view_outlined),
           selectedIcon: Icon(Icons.grid_view_rounded),
           label: 'Makineler',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.map_outlined),
+          selectedIcon: Icon(Icons.map),
+          label: 'Harita',
         ),
         NavigationDestination(
           icon: Icon(Icons.near_me_outlined),

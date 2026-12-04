@@ -44,10 +44,45 @@ class _FixedService implements IMachineService {
   Future<MachineModel?> fetchMachine(String id) async => null;
 }
 
-MachineModel _machine(String id, {required bool available}) =>
-    MachineModel.fromJson(
-      rvmFixture(id: id, name: id, bins: available ? mixedBins : fullBins),
-    );
+MachineModel _machine(
+  String id, {
+  required bool available,
+  String pointType = 'dim',
+}) => MachineModel.fromJson(
+  rvmFixture(
+    id: id,
+    name: id,
+    bins: available ? mixedBins : fullBins,
+    pointType: pointType,
+  ),
+);
+
+Future<MachinesCubit> _pump(WidgetTester tester, List<MachineModel> list) async {
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    PrefKeys.notificationsEnabled: false,
+  });
+  final MachinesCubit cubit = MachinesCubit(
+    service: _FixedService(list),
+    locationService: _NoLocation(),
+    initialRetryDelays: const <Duration>[Duration.zero, Duration.zero],
+  );
+  await tester.runAsync(cubit.initialize);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      home: BlocProvider<MachinesCubit>.value(
+        value: cubit,
+        child: const MachinesView(),
+      ),
+    ),
+  );
+  await tester.pump();
+  return cubit;
+}
+
+String _label(WidgetTester tester) => tester
+    .widget<Text>(find.byKey(const ValueKey<String>('result-count')))
+    .data!;
 
 void main() {
   // Boş makineler en üste sıralandığından "Boşta"ya geçince ekranın üstü
@@ -94,6 +129,44 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, MachineFilter.all.label));
     await tester.pump();
     expect(label(), '3 nokta');
+
+    await cubit.close();
+  });
+
+  testWidgets('Makineler / İşletmeler seçimi listeyi türe göre ayırır', (
+    WidgetTester tester,
+  ) async {
+    final MachinesCubit cubit = await _pump(tester, <MachineModel>[
+      _machine('dim-bos', available: true),
+      _machine('dim-dolu', available: false),
+      _machine('bufe', available: true, pointType: 'min'),
+      _machine('sdm', available: true, pointType: 'sdm'),
+    ]);
+
+    expect(_label(tester), '4 nokta');
+
+    await tester.tap(find.text(PointCategory.machines.label));
+    await tester.pump();
+    expect(cubit.state.category, PointCategory.machines);
+    expect(
+      cubit.state.visibleMachines.map((MachineModel m) => m.id),
+      unorderedEquals(<String>['dim-bos', 'dim-dolu']),
+    );
+    expect(_label(tester), '2 makine');
+
+    // Tür ve durum filtresi birlikte uygulanır.
+    await tester.tap(find.widgetWithText(ChoiceChip, MachineFilter.available.label));
+    await tester.pump();
+    expect(_label(tester), '2 makineden 1 tanesi şu an kabul ediyor');
+
+    await tester.tap(find.text(PointCategory.businesses.label));
+    await tester.pump();
+    expect(
+      cubit.state.visibleMachines.map((MachineModel m) => m.id),
+      unorderedEquals(<String>['bufe', 'sdm']),
+    );
+    expect(_label(tester), '2 işletmeden 2 tanesi şu an kabul ediyor');
+    expect(find.textContaining('İşletme • '), findsWidgets);
 
     await cubit.close();
   });

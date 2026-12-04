@@ -4,7 +4,7 @@ description: "A new Flutter project."
 publish_to: 'none' 
 
 
-version: 1.0.2+3
+version: 1.0.4+5
 
 environment:
   sdk: ^3.11.5
@@ -27,6 +27,7 @@ dependencies:
   workmanager: ^0.10.7
   url_launcher: ^6.3.2
   google_mobile_ads: ^9.0.0
+  google_maps_flutter: ^2.20.0
 
 dev_dependencies:
   flutter_test:
